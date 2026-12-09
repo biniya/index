@@ -15,14 +15,16 @@
 
   const $ = s => document.querySelector(s);
   const root = document.documentElement, art = $('#art'), num = $('#num'), cap = $('#cap'), list = $('#list'), status = $('#status');
+  const head = $('#top'), bar = $('#bar'), mini = $('#mini'), ring = $('#ring');
   const items = [...list.querySelectorAll('.item')];
   const rows = items.map(it => it.querySelector('.row'));
-  let cur = -1, open = -1;
+  let cur = -1, open = -1, docked = false;
 
-  function draw(i, first) {
-    // the old drawing fades out (or goes at once on the first run and for reduced motion)
-    art.querySelectorAll('.art-ink:not(.old)').forEach(o => {
-      if (first || RM) { o.remove(); return; }
+  // draw picture i into an svg: the strokes draw themselves one after another, starting after
+  // `delay` ms (no animation when delay < 0); `fade` lets the old picture fade instead of vanishing
+  function paint(svg, i, delay, fade) {
+    svg.querySelectorAll('.art-ink:not(.old)').forEach(o => {
+      if (!fade || RM) { o.remove(); return; }
       o.classList.add('old');
       o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => o.remove();
     });
@@ -30,14 +32,18 @@
     g.setAttribute('class', 'art-ink');
     g.style.setProperty('--lc', ART[i].c);
     g.innerHTML = ART[i].d;
-    art.appendChild(g);
-    // each stroke draws itself, one after another
-    [...g.children].forEach((p, j) => {
-      const L = Math.ceil(p.getTotalLength());
-      p.style.strokeDasharray = `${L} ${L}`;
-      if (RM) return;
-      p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 820, delay: (first ? 450 : 120) + j * 150, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'backwards' });
+    svg.appendChild(g);
+    [...g.children].forEach((s, j) => {
+      const L = Math.ceil(s.getTotalLength());
+      s.style.strokeDasharray = `${L} ${L}`;
+      if (RM || delay < 0) return;
+      s.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 820, delay: delay + j * 150, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'backwards' });
     });
+  }
+
+  function draw(i, first) {
+    paint(art, i, first ? 450 : 120, !first);
+    paint(mini, i, docked ? 60 : -1, docked);   // the pill's little copy
   }
 
   function show(i) {
@@ -61,6 +67,7 @@
       it.querySelector('.panel').hidden = !on;
     });
     open = i;
+    later();   // the page got longer or shorter
     if (i < 0) { setHash(''); return; }
     show(i);
     setHash(items[i].id);
@@ -68,7 +75,7 @@
     if (!RM) panel.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
     if (scroll) {
       const top = items[i].getBoundingClientRect().top;
-      if (top < 0 || top > innerHeight * .55) items[i].scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+      if (top < 72 || top > innerHeight * .55) items[i].scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
@@ -114,6 +121,48 @@
     try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied'); }
     catch (e) { getSelection().selectAllChildren(copy.previousElementSibling); say('Selected'); }
   });
+
+  /* ---------- the header follows you: it lifts off as you scroll and folds into a floating pill ---------- */
+  let prog = -1, ticking = false;
+  function measure() {
+    // the bar's height at rest (the page starts below it) and its width once folded
+    const keep = head.style.getPropertyValue('--p');
+    head.style.setProperty('--p', '0');
+    root.style.setProperty('--h0', bar.offsetHeight + 'px');
+    head.style.setProperty('--p', '1');
+    bar.style.width = 'max-content';
+    bar.classList.remove('tight');
+    const room = root.clientWidth - 16;
+    if (bar.offsetWidth + 1 > room) bar.classList.add('tight');   // too narrow for it all: the little drawing steps aside
+    head.style.setProperty('--w1', Math.min(bar.offsetWidth + 1, room) + 'px');
+    bar.style.width = '';
+    head.style.setProperty('--p', keep || '0');
+  }
+  function fold() {
+    ticking = false;
+    const y = Math.max(0, scrollY), max = root.scrollHeight - innerHeight;
+    const p = Math.min(1, y / Math.max(40, Math.min(120, max)));   // fully folded after 120px, or sooner on a short page
+    if (p !== prog) {
+      prog = p;
+      head.style.setProperty('--p', p.toFixed(4));
+      head.style.setProperty('--q', Math.min(1, p * 2.2).toFixed(4));   // the glass comes in faster than the shape
+    }
+    ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(1, y / max) : 0) * 100);
+    const d = p > .98;
+    if (d !== docked) {
+      docked = d;
+      bar.classList.toggle('docked', d);
+      if (d) {
+        bar.classList.remove('lit'); void bar.offsetWidth; bar.classList.add('lit');   // replay the sweep of light
+        if (cur >= 0) paint(mini, cur, 160, false);
+      }
+    }
+  }
+  const later = () => { if (!ticking) { ticking = true; requestAnimationFrame(fold); } };
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', () => { measure(); later(); });
+  measure(); fold();
+  if (document.fonts) document.fonts.ready.then(() => { measure(); fold(); });
 
   $('#year').textContent = new Date().getFullYear();
 
