@@ -7,7 +7,7 @@
   const ART = [
     { c: '#2f5bff', tc: '#2f5bff', d: '<circle cx="100" cy="72" r="32"/><path d="M36 172c6-38 32-58 64-58s58 20 64 58"/>' },        // About: a person
     { c: '#ff5a1f', tc: '#d9430b', d: '<path d="M24 172h38v-34h38v-34h38v-34h38"/><path d="M157 70V26l26 10-26 10"/>' },            // Experience: steps up to a flag
-    { c: '#ffc21a', tc: '#a87700', d: '<path d="M20 138v-20c0-7 4-12 11-13l27-5 20-25h46l24 25 20 4c7 1 12 7 12 14v20"/><path d="M58 100h90M101 75v25"/><path d="M20 138h19M73 138h54M161 138h19"/><circle cx="56" cy="138" r="17"/><circle cx="144" cy="138" r="17"/>' }, // Projects: a car, for RakaCars
+    { c: '#ffc21a', tc: '#a87700', d: '<path d="M20 138v-20c0-7 4-12 11-13l27-5 20-25h46l24 25 20 4c7 1 12 7 12 14v20"/><path d="M58 100h90M101 75v25"/><path d="M20 138h19M73 138h54M161 138h19"/><circle cx="56" cy="138" r="17"/><circle cx="144" cy="138" r="17"/>' }, // Projects: a car, for rakacars
     { c: '#12a150', tc: '#0b7f3d', d: '<path d="M68 60 28 100l40 40"/><path d="M132 60l40 40-40 40"/><path d="M114 46 86 154"/>' }, // Skills: </>
     { c: '#e11d48', tc: '#e11d48', d: '<path d="M22 96 178 32 140 168 98 120z"/><path d="M98 120 178 32"/><path d="M98 120v40l22-22"/>' } // Contact: a paper plane
   ];
