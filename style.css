@@ -105,6 +105,16 @@ a:hover{color:var(--sc)}
 .job:first-child{border-top:0;padding-top:4px}
 .job .meta{margin:4px 0 0;font-size:15px;color:var(--mute)}
 .job ul{font-size:16px;line-height:1.55}
+/* a job whose site is live: add class="live" and a link, and the whole name block becomes clickable */
+.live{position:relative;align-self:start}
+.live h3{transition:color .2s}
+.live a{display:inline-flex;align-items:center;gap:9px;min-height:36px;margin-top:12px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;transition:border-color .2s,background-color .2s,color .2s}
+.live a::after{content:"";position:absolute;inset:0}
+.live i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px #16a34a26;animation:pulse 2.4s ease-in-out infinite}
+.live .go{color:var(--sc);transition:transform .25s var(--ease),color .2s}
+.live:hover h3{color:var(--sc)}
+.live:hover a{background:var(--ink);border-color:var(--ink);color:#fff}
+.live:hover .go{color:#fff;transform:translate(2px,-2px)}
 
 /* projects */
 .proj{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -152,6 +162,7 @@ a:hover{color:var(--sc)}
  .num{font-size:52px}
  .panel{padding-left:0}
  .job{grid-template-columns:minmax(0,1fr)}
+ .live{margin-bottom:6px}
 }
 @media (max-width:520px){
  .row{grid-template-columns:2em minmax(0,1fr) 22px;gap:10px}
