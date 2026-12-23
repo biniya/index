@@ -114,12 +114,19 @@
     if (k >= 0 && k !== open) setOpen(k);
   });
 
-  /* copy the email address */
-  const copy = $('#copy');
-  copy.addEventListener('click', async () => {
-    const say = t => { copy.textContent = t; status.textContent = t === 'Copied' ? 'Email address copied' : ''; setTimeout(() => { copy.textContent = 'Copy'; }, 1800); };
-    try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied'); }
-    catch (e) { getSelection().selectAllChildren(copy.previousElementSibling); say('Selected'); }
+  /* copy an email address: each Copy button holds its own in data-copy */
+  document.querySelectorAll('[data-copy]').forEach(copy => {
+    let back;
+    const say = t => {
+      copy.textContent = t;
+      status.textContent = t === 'Copied' ? copy.dataset.copy + ' copied' : '';
+      clearTimeout(back);
+      back = setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
+    };
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied'); }
+      catch (e) { getSelection().selectAllChildren(copy.previousElementSibling); say('Selected'); }
+    });
   });
 
   /* ---------- the header follows you: it lifts off as you scroll and folds into a floating pill ---------- */
